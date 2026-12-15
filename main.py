@@ -117,7 +117,13 @@ def _rho(n):
 def factor(n):
     """Sorted prime factors of n with multiplicity."""
     out = []
-    for prod, primes in _CHUNKS:
+    for i, (prod, primes) in enumerate(_CHUNKS):
+        # Once n is below the square of the next unscreened prime, the
+        # leftover is prime: skip the remaining gcd chunks entirely.
+        if i and n < primes[0] * primes[0]:
+            out.append(n)
+            out.sort()
+            return out
         g = gcd(n, prod)
         if g > 1:
             for p in primes:
